@@ -1,0 +1,82 @@
+﻿@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h3 class="card-title text-center mb-4">Flashcore'a Katıl</h3>
+
+                <div id="alertBox" class="alert d-none"></div>
+
+                <form id="registerForm">
+                    <div class="mb-3">
+                        <label class="form-label">Adınız</label>
+                        <input type="text" id="firstName" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Soyadınız</label>
+                        <input type="text" id="lastName" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">E-posta Adresi</label>
+                        <input type="email" id="email" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Şifre</label>
+                        <input type="password" id="password" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Kayıt Ol</button>
+                </form>
+
+                <p class="text-center mt-3 mb-0">Zaten hesabın var mı? <a href="/Account/Login">Giriş Yap</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('registerForm').addEventListener('submit', async function(e) {
+        e.preventDefault(); // Sayfanın kendi kendine yenilenmesini engelle
+
+        const alertBox = document.getElementById('alertBox');
+
+        // Formdaki verileri topla
+        const payload = {
+            firstName: document.getElementById('firstName').value,
+            lastName: document.getElementById('lastName').value,
+            email: document.getElementById('email').value,
+            password: document.getElementById('password').value
+        };
+
+        try {
+            // Arka plandaki API'mize istek atıyoruz
+            const response = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                alertBox.className = "alert alert-success";
+                alertBox.innerText = "Kayıt başarılı! Giriş sayfasına yönlendiriliyorsunuz...";
+                alertBox.classList.remove('d-none');
+
+                // 2 saniye sonra giriş sayfasına uçur
+                setTimeout(() => window.location.href = '/Account/Login', 2000);
+            } else {
+                const errorData = await response.json();
+                alertBox.className = "alert alert-danger";
+                // Eğer API'den dizi halinde hata geldiyse birleştir, düz metinse direkt yaz
+                alertBox.innerText = Array.isArray(errorData) ? errorData.join('\n') : errorData;
+                alertBox.classList.remove('d-none');
+            }
+        } catch (error) {
+            console.error(error);
+            alertBox.className = "alert alert-danger";
+            alertBox.innerText = "Bir şeyler ters gitti.";
+            alertBox.classList.remove('d-none');
+        }
+    });
+</script>

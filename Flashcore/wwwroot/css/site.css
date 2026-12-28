@@ -1,0 +1,85 @@
+:root {
+    /* Arka plan ve zeminler (Minimalist ve temiz) */
+    --bg-light: #f8fafc; /* Sayfa arka planı (Çok hafif maviye çalan gri) */
+    --bg-card: #ffffff; /* Flashcard ve kutu arka planları */
+    /* Ana Renk: Güven veren, sakin Indigo/Mavi tonu */
+    --color-primary: #1e40af; /* Koyu Derin Mavi (Yazılar, başlıklar, menü linkleri) */
+    --color-secondary: #3b82f6; /* Canlı Saf Mavi (Aktif menüler, ikincil butonlar) */
+    /* Vurgu Rengi: Enerji veren dinamik Turuncu */
+    --color-accent: #f97316; /* Canlı Turuncu (Aksiyon butonları, bildirimler, "Doğru" butonu) */
+    --color-accent-hover: #ea580c; /* Turuncu Hover durumu */
+    /* Yazı Renkleri */
+    --text-dark: #0f172a; /* Ana metin rengi */
+    --text-muted: #64748b; /* Yardımcı metin rengi */
+}
+
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f8f9fa;
+    color: #212529;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.main-content {
+    flex: 1;
+    margin-top: 85px; /* Topbar'ın altında kalmaması için */
+    padding-bottom: 40px;
+}
+
+/* Modern Topbar Stili */
+.custom-navbar {
+    padding-top: 15px;
+    padding-bottom: 15px;
+    backdrop-filter: blur(10px); /* Hafif şeffaf ve buğulu modern arka plan */
+    background-color: rgba(255, 255, 255, 0.92) !important;
+}
+
+/* Dinamik Logo */
+.text-gradient {
+    background: linear-gradient(45deg, #4f46e5, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 1.4rem;
+    letter-spacing: -0.5px;
+}
+
+/* Genç ve Dinamik Buton Efekti */
+.btn-dynamic {
+    background-color: #111827;
+    border: none;
+    transition: all 0.2s ease-in-out;
+}
+
+    .btn-dynamic:hover {
+        background-color: #4f46e5; /* Hover durumunda tatlı bir indigo/mor tonu */
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+
+/* Footer Link Efektleri */
+.hover-dark:hover {
+    color: #111827 !important;
+}
+
+/* Footer Sabitleme */
+footer {
+    margin-top: auto;
+}

@@ -1,0 +1,165 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Flashcore</title>
+
+    <!-- CSS Linkleri -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+
+    <!-- TOPBAR (NAVBAR) -->
+    <header>
+        <nav class="navbar navbar-expand-md navbar-light bg-white border-bottom fixed-top custom-navbar">
+            <div class="container">
+                <!-- Logo -->
+                <a class="navbar-brand fw-bold brand-logo" href="/" id="brandLogo">
+                    <i class="fa-solid fa-bolt me-1"></i>flashcore
+                </a>
+
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarCollapse">
+
+                    <!-- 1. SOL MENÜ LİNKLERİ (DOM yüklendiğinde JS ile açılacak) -->
+                    <!-- Giriş Yapmış Kullanıcı Menüsü -->
+                    <ul class="navbar-nav me-auto mb-2 mb-md-0 ms-md-4 d-none" id="authLinks">
+                        <li class="nav-item">
+                            <a class="nav-link fw-medium" href="/">Panelim</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-medium" asp-controller="Decks" asp-action="Index">Konularım</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-medium" asp-controller="Explore" asp-action="Index">Keşfet (Kütüphane)</a>
+                        </li>
+                    </ul>
+
+                    <!-- Ziyaretçi Menüsü -->
+                    <ul class="navbar-nav me-auto mb-2 mb-md-0 ms-md-4 d-none" id="guestLinks">
+                        <li class="nav-item">
+                            <a class="nav-link fw-medium" href="/">Ana Sayfa</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-medium" href="#nasil-calisir">Sistem Nasıl İşler?</a>
+                        </li>
+                    </ul>
+
+                    <!-- 2. SAĞ AKSİYON BUTONLARI -->
+                    <!-- Giriş Yapmış Kullanıcı Profil Dropdown -->
+                    <div class="d-flex align-items-center gap-2 d-none" id="authActions">
+                        <div class="dropdown">
+                            <button class="btn btn-light dropdown-toggle rounded-pill px-3 fw-medium d-flex align-items-center gap-2" type="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.8rem;">
+                                    <i class="fa-solid fa-user"></i>
+                                </div>
+                                <span>Öğrenci</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm rounded-3 mt-2" aria-labelledby="profileDropdown">
+                                <li><a class="dropdown-menu-item dropdown-item py-2 small" asp-controller="Profile" asp-action="Index"><i class="fa-solid fa-gear me-2 text-muted"></i>Hesap Ayarları</a></li>
+                                <li><hr class="dropdown-divider opacity-50"></li>
+                                <li>
+                                    <!-- API Logout Tetikleyici Buton -->
+                                    <button type="button" class="dropdown-item text-danger py-2 small w-100 text-start" id="logoutBtn">
+                                        <i class="fa-solid fa-right-from-bracket me-2"></i>Çıkış Yap
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Ziyaretçi Giriş/Kayıt Butonları -->
+                    <div class="d-flex align-items-center gap-2 d-none" id="guestActions">
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-link text-decoration-none fw-medium px-3 btn-text-blue">Giriş Yap</a>
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-orange px-4 rounded-pill fw-medium shadow-sm">Kayıt Ol</a>
+                    </div>
+
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ANA İÇERİK -->
+    <main role="main" class="main-content">
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer border-top text-muted bg-white">
+        <div class="container">
+            <div class="row align-items-center py-4">
+                <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                    <span class="fw-bold footer-brand"><i class="fa-solid fa-bolt me-1"></i>flashcore</span>
+                    <span class="ms-2 small">&copy; @DateTime.Now.Year - Premium Akıllı Kart Havuzu</span>
+                </div>
+                <div class="col-md-6 text-center text-md-end small">
+                    <a href="#" class="text-muted text-decoration-none me-3 hover-blue">Gizlilik</a>
+                    <a href="#" class="text-muted text-decoration-none me-3 hover-blue">Şartlar</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JS Dosyaları -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <!-- TOPBAR & AUTH STATE SCRIPT -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+        const token = localStorage.getItem('flashcore_token');
+
+        const authLinks = document.getElementById('authLinks');
+        const guestLinks = document.getElementById('guestLinks');
+        const authActions = document.getElementById('authActions');
+        const guestActions = document.getElementById('guestActions');
+
+        if (token) {
+        // Giriş yapılmışsa
+        if(authLinks) authLinks.classList.remove('d-none');
+        if(authActions) authActions.classList.remove('d-none');
+        } else {
+        // Giriş yapılmamışsa
+        if(guestLinks) guestLinks.classList.remove('d-none');
+        if(guestActions) guestActions.classList.remove('d-none');
+        }
+
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+        logoutBtn.addEventListener('click', async function (e) {
+        e.preventDefault();
+
+        try {
+            const response = await fetch('/api/auth/logout', { method: 'POST' });
+            if (!response.ok) {
+                throw new Error('Oturum kapatılamadı.');
+            }
+        } catch (error) {
+            console.error('Oturum kapatılırken hata oluştu:', error);
+        } finally {
+            localStorage.removeItem('flashcore_token');
+            localStorage.removeItem('flashcore_user');
+            window.location.href = '/';
+        }
+        });
+        }
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

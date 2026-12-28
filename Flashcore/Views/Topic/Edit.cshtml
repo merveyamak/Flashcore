@@ -1,0 +1,35 @@
+﻿@using Flashcore.Models.Topic
+@model TopicEditModel
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow border-0">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0"><i class="bi bi-pencil-square"></i> Konuyu Düzenle</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Edit">
+                        <input type="hidden" asp-for="Id" />
+                        <div class="mb-3">
+                            <label asp-for="Name" class="form-label fw-bold"></label>
+                            <input asp-for="Name" class="form-control" />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="LessonId" class="form-label fw-bold"></label>
+                            <select asp-for="LessonId" asp-items="Model.LessonList" class="form-select">
+                                <option value="">-- Ders Değiştir --</option>
+                            </select>
+                            <span asp-validation-for="LessonId" class="text-danger small"></span>
+                        </div>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a asp-action="Index" class="btn btn-outline-secondary me-md-2">İptal</a>
+                            <button type="submit" class="btn btn-warning px-4">Güncelle</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

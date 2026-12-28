@@ -1,0 +1,236 @@
+﻿@using Flashcore.Models.FlashCard
+@using Flashcore.Core.Entities
+@model FlashCardCreateModel
+
+@{
+    ViewData["Title"] = "Yeni Kart Ekle";
+}
+
+<link  href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css"  rel="stylesheet" />
+
+
+
+<div class="container mt-4">
+    <div class="card shadow border-0">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0"><i class="bi bi-card-text"></i> Yeni FlashCard Oluştur</h4>
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="Create" id="flashCardForm">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="SelectedLessonId" class="form-label fw-bold"></label>
+                        <select asp-for="SelectedLessonId" asp-items="Model.LessonList" id="lessonDropdown" class="form-select">
+                            <option value="">-- Önce Ders Seçiniz --</option>
+                        </select>
+                        <span asp-validation-for="SelectedLessonId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="TopicId" class="form-label fw-bold"></label>
+                        <select asp-for="TopicId" asp-items="Model.TopicList" id="topicDropdown" class="form-select" disabled>
+                            <option value="">-- Ders Seçmelisiniz --</option>
+                        </select>
+                        <span asp-validation-for="TopicId" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="Type" class="form-label fw-bold"></label>
+                        <select asp-for="Type" asp-items="Html.GetEnumSelectList<CardType>()" class="form-select"></select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold d-block">Gösterileceği Sınav Havuzları</label>
+                        <div class="card p-2 bg-light" style="max-height: 120px; overflow-y: auto;">
+                            @foreach (var exam in Model.ExamList!)
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="SelectedExamIds" value="@exam.Value" id="exam_@exam.Value" />
+                                    <label class="form-check-label" for="exam_@exam.Value">@exam.Text</label>
+                                </div>
+                            }
+                        </div>
+                        <span asp-validation-for="SelectedExamIds" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <hr />
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-primary">Kartın Ön Yüzü (Soru / Not Başlığı)</label>
+                    <div id="frontEditor" style="height: 150px" class="bg-white" ></div>
+                    <div class="mt-2 btn-group btn-group-sm bg-light p-1 border rounded">
+                        <span class="text-muted my-auto mx-2 small fw-bold">Görsel Ayarı:</span>
+                        <button type="button" class="btn btn-outline-secondary" onclick="resizeSelectedImage(frontQuill, '25%')">Küçük</button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="resizeSelectedImage(frontQuill, '50%')">Orta</button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="resizeSelectedImage(frontQuill, '100%')">Büyük</button>
+                        <button type="button" class="btn btn-outline-dark ms-2" onclick="alignSelectedImage(frontQuill, 'left')"><i class="bi bi-justify-left"></i></button>
+                        <button type="button" class="btn btn-outline-dark" onclick="alignSelectedImage(frontQuill, 'center')"><i class="bi bi-text-center"></i></button>
+                        <button type="button" class="btn btn-outline-dark" onclick="alignSelectedImage(frontQuill, 'right')"><i class="bi bi-justify-right"></i></button>
+                    </div>
+                    <input type="hidden" asp-for="FrontContent" id="frontContentHidden" />
+                    <span asp-validation-for="FrontContent" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-success">Kartın Arka Yüzü (Cevap / Detay)</label>
+                    <div id="backEditor" style="height: 150px;"></div>
+                    <div class="mt-2 btn-group btn-group-sm bg-light p-1 border rounded">
+                        <span class="text-muted my-auto mx-2 small fw-bold">Görsel Ayarı:</span>
+                        <button type="button" class="btn btn-outline-secondary" onclick="resizeSelectedImage(backQuill, '25%')">Küçük</button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="resizeSelectedImage(backQuill, '50%')">Orta</button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="resizeSelectedImage(backQuill, '100%')">Büyük</button>
+                        <button type="button" class="btn btn-outline-dark ms-2" onclick="alignSelectedImage(backQuill, 'left')"><i class="bi bi-justify-left"></i></button>
+                        <button type="button" class="btn btn-outline-dark" onclick="alignSelectedImage(backQuill, 'center')"><i class="bi bi-text-center"></i></button>
+                        <button type="button" class="btn btn-outline-dark" onclick="alignSelectedImage(backQuill, 'right')"><i class="bi bi-justify-right"></i></button>
+                    </div>
+                    <input type="hidden" asp-for="BackContent" id="backContentHidden" />
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                    <a asp-action="Index" class="btn btn-outline-secondary me-md-2">İptal</a>
+                    <button type="submit" class="btn btn-primary px-5">Kartı Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+
+    <script>
+        // 1. Standart Toolbar Seçenekleri
+        const toolbarOptions = [
+        ['bold', 'italic', 'underline', 'strike'],
+        [{ 'color': [] }, { 'background': [] }],
+        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+        [{ 'header': [1, 2, 3, false] }],
+        ['image', 'clean']
+        ];
+
+        // 2. Editörleri Başlatma
+        const frontQuill = new Quill('#frontEditor', { modules: { toolbar: toolbarOptions }, theme: 'snow' });
+        const backQuill = new Quill('#backEditor', { modules: { toolbar: toolbarOptions }, theme: 'snow' });
+
+        // GÜVENLİ SEÇİM REÇETESİ: Editörlerde en son tıklanan resmi hafızada tutmak için değişkenler
+        let lastClickedFrontImg = null;
+        let lastClickedBackImg = null;
+
+        // Editör içindeki resimlere tıklanınca hangisinin seçildiğini yakalayalım
+        document.getElementById('frontEditor').addEventListener('click', (e) => { if(e.target.tagName === 'IMG') lastClickedFrontImg = e.target; });
+        document.getElementById('backEditor').addEventListener('click', (e) => { if(e.target.tagName === 'IMG') lastClickedBackImg = e.target; });
+
+        // REÇETE 1 & 2 DÜZELTMESİ: Sadece seçili olan resmi boyutlandıran ve hizalayan fonksiyonlar
+        function resizeSelectedImage(quillInstance, size) {
+        // Hangi editörde çalışıyorsak onun seçili resmini alalım
+        const activeImg = quillInstance === frontQuill ? lastClickedFrontImg : lastClickedBackImg;
+
+        if (activeImg) {
+        activeImg.style.width = size;
+        activeImg.style.height = 'auto';
+        } else {
+        // Eğer hiçbir resme tıklanmadıysa, fallback olarak son resmi bulalım
+        const lastImg = quillInstance.root.querySelector('img:last-of-type');
+        if (lastImg) {
+        lastImg.style.width = size;
+        lastImg.style.height = 'auto';
+        }
+        }
+        }
+
+        function alignSelectedImage(quillInstance, alignment) {
+        const activeImg = quillInstance === frontQuill ? lastClickedFrontImg : lastClickedBackImg;
+        const targetImg = activeImg || quillInstance.root.querySelector('img:last-of-type');
+
+        if (targetImg) {
+        targetImg.style.display = 'block';
+        if (alignment === 'left') {
+        targetImg.style.marginLeft = '0';
+        targetImg.style.marginRight = 'auto';
+        } else if (alignment === 'center') {
+        targetImg.style.marginLeft = 'auto';
+        targetImg.style.marginRight = 'auto';
+        } else if (alignment === 'right') {
+        targetImg.style.marginLeft = 'auto';
+        targetImg.style.marginRight = '0';
+        }
+        }
+        }
+
+        // REÇETE 3 DÜZELTMESİ: Focus kaybını önlemek için range'i en başta yakalıyoruz
+        function selectLocalImage(quillInstance) {
+        // Kullanıcı butona bastığı anki imleç konumunu (range) hemen hafızaya kilitliyoruz
+        let range = quillInstance.getSelection() || { index: quillInstance.getLength() };
+
+        const input = document.createElement('input');
+        input.setAttribute('type', 'file');
+        input.setAttribute('accept', 'image/*');
+        input.click();
+
+        input.onchange = () => {
+        const file = input.files[0];
+        if (/^image\//.test(file.type)) {
+        const formData = new FormData();
+        formData.append('image', file);
+
+        fetch('/FlashCard/UploadImage', {
+        method: 'POST',
+        body: formData
+        })
+        .then(response => response.json())
+        .then(result => {
+        // Hafızaya aldığımız range index'ine resmi güvenle gömüyoruz
+        quillInstance.insertEmbed(range.index, 'image', result.url);
+        // Resim eklendikten sonra imleci resmin bir sağına kaydıralım
+        quillInstance.setSelection(range.index + 1);
+        })
+        .catch(error => console.error('Resim yükleme hatası:', error));
+        }
+        };
+        }
+
+        // Handler atamaları
+        frontQuill.getModule('toolbar').addHandler('image', () => selectLocalImage(frontQuill));
+        backQuill.getModule('toolbar').addHandler('image', () => selectLocalImage(backQuill));
+
+        // REÇETE 4 DÜZELTMESİ: Her iki editörün de boşluk kontrolünü yapıyoruz
+        const form = document.getElementById('flashCardForm');
+        form.onsubmit = function() {
+        const frontHtml = frontQuill.root.innerHTML;
+        const backHtml = backQuill.root.innerHTML;
+
+        document.getElementById('frontContentHidden').value = (frontHtml === '<p><br></p>') ? '' : frontHtml;
+        document.getElementById('backContentHidden').value = (backHtml === '<p><br></p>') ? '' : backHtml;
+        };
+
+        // 5. CASCADING DROPDOWN (Değişmedi, gayet temiz)
+        document.getElementById('lessonDropdown').addEventListener('change', function() {
+        const lessonId = this.value;
+        const topicDropdown = document.getElementById('topicDropdown');
+
+        if (!lessonId) {
+        topicDropdown.innerHTML = '<option value="">-- Ders Seçmelisiniz --</option>';
+        topicDropdown.disabled = true;
+        return;
+        }
+
+        fetch(`/FlashCard/GetTopicsByLesson?id=${lessonId}`)
+        .then(response => response.json())
+        .then(data => {
+        topicDropdown.innerHTML = '<option value="">-- Konu Seçiniz --</option>';
+        data.forEach(topic => {
+        topicDropdown.innerHTML += `<option value="${topic.id}">${topic.name}</option>`;
+        });
+        topicDropdown.disabled = false;
+        })
+        .catch(error => console.error('Konular yüklenirken hata oluştu:', error));
+        });
+    </script>
+}

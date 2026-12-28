@@ -1,0 +1,182 @@
+﻿@model List<Flashcore.Core.Dtos.LessonListDto>
+
+@{
+    ViewData["Title"] = "Çalışma Arenası";
+}
+
+<div class="container py-4">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold" style="color: #1e3a8a;">Akıllı Kartlar</h2>
+        <p class="text-muted">Bir ders seçin ve öğrenme yolculuğuna başlayın.</p>
+    </div>
+
+    <div class="row g-4 mb-5" id="lessonCardsContainer">
+        @foreach (var lesson in Model)
+        {
+            var meta = GetLessonMeta(lesson.Name);
+            <div class="col-md-3">
+                <div class="card h-100 border-0 shadow-sm p-4 text-center lesson-card"
+                     data-id="@lesson.Id"
+                     onclick="selectLesson(this, @lesson.Id)">
+
+                    <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3 icon-box"
+                         style="background-color: #f8fafc; color: @meta.Color; width: 65px; height: 65px; border: 1px solid #e2e8f0;">
+                        <i class="fa-solid @meta.Icon fs-3"></i>
+                    </div>
+
+                    <h5 class="fw-bold mb-1" style="color: #1e3a8a;">@lesson.Name</h5>
+                    <p class="text-muted small mb-0">@meta.Subtitle</p>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm p-4 rounded-4">
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-uppercase small tracking-wider" style="color: #64748b;">
+                        <i class="fa-solid fa-list-ul me-2"></i> Konu Seçiniz
+                    </label>
+                    <select id="topicSelect" class="form-select form-select-lg border-light bg-light" disabled>
+                        <option value="">Önce Ders Seçiniz</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-uppercase small tracking-wider" style="color: #64748b;">
+                        <i class="fa-solid fa-layer-group me-2"></i> Çalışma Modu
+                    </label>
+                    <select id="modeSelect" class="form-select form-select-lg border-light bg-light">
+                        <option value="0">Karışık (Önerilen)</option>
+                        <option value="1">Sadece Bilgi Notları</option>
+                        <option value="2">Sadece Soru-Cevaplar</option>
+                    </select>
+                </div>
+
+                <button id="btnStartSession" class="btn btn-lg btn-primary w-100 py-3 fw-bold rounded-pill shadow-sm disabled" style="background-color: #3b82f6; border: none;">
+                    SETİ BAŞLAT <i class="fa-solid fa-play ms-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .lesson-card {
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border: 2px solid transparent !important;
+        }
+
+            .lesson-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.08) !important;
+            }
+
+            .lesson-card.active {
+                border-color: #3b82f6 !important;
+                background-color: #eff6ff;
+            }
+
+                .lesson-card.active h5 {
+                    color: #3b82f6 !important;
+                }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        let selectedLessonId = null;
+
+        function selectLesson(element, id) {
+            document.querySelectorAll('.lesson-card').forEach(c => c.classList.remove('active'));
+            element.classList.add('active');
+            selectedLessonId = id;
+            fetchTopics(id);
+        }
+
+        // 🛠️ DÜZELTİLEN ALAN: Token entegrasyonu yapıldı
+        async function fetchTopics(lessonId) {
+            const topicSelect = document.getElementById('topicSelect');
+            topicSelect.innerHTML = '<option value="">Yükleniyor...</option>';
+            topicSelect.disabled = true;
+
+            // 1. Tarayıcıdan token'ı alıyoruz
+            const token = localStorage.getItem("flashcore_token");
+
+            try {
+                // 2. Fetch isteğine Headers (Authorization) bilgisini ekliyoruz
+                const response = await fetch(`/api/FlashCardApi/get-topics/${lessonId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                // 3. Eğer token'ın süresi bittiyse veya kullanıcı giriş yapmadıysa (401 Unauthorized)
+                if (response.status === 401) {
+                    alert("Oturum süreniz dolmuş, lütfen tekrar giriş yapın.");
+                    localStorage.removeItem("flashcore_token");
+                    window.location.href = "/Account/Login";
+                    return;
+                }
+
+                if (!response.ok) throw new Error("Sunucu hatası");
+
+                const topics = await response.json();
+
+                topicSelect.innerHTML = '<option value="">Bir Konu Seçin</option>';
+                topics.forEach(t => {
+                    topicSelect.innerHTML += `<option value="${t.id}">${t.name}</option>`;
+                });
+                topicSelect.disabled = false;
+            } catch (error) {
+                console.error("Konular yüklenirken hata:", error);
+                topicSelect.innerHTML = '<option value="">Hata Oluştu!</option>';
+            }
+        }
+
+        // Konu değişince butonu aktif et
+        document.getElementById('topicSelect').addEventListener('change', function() {
+            const btn = document.getElementById('btnStartSession');
+            if (this.value) {
+                btn.classList.remove('disabled');
+            } else {
+                btn.classList.add('disabled');
+            }
+        });
+
+        // Seti Başlat butonuna tıklanınca
+        document.getElementById('btnStartSession').addEventListener('click', function() {
+            const topicId = document.getElementById('topicSelect').value;
+            const mode = document.getElementById('modeSelect').value;
+
+            if (topicId) {
+                // Çalışma ekranına yönlendir (Parametrelerle)
+                window.location.href = `/FlashCard/StudySession?topicId=${topicId}&mode=${mode}`;
+            }
+        });
+    </script>
+}
+
+@functions {
+    public (string Icon, string Color, string Subtitle) GetLessonMeta(string lessonName)
+    {
+        return lessonName.ToLower().Trim() switch
+        {
+            "tarih" => ("fa-building-columns", "#b45309", "Bozkırdan Cumhuriyet'e"),
+            "coğrafya" => ("fa-earth-americas", "#047857", "Türkiye ve Dünya Doğası"),
+            "vatandaşlık" => ("fa-shield-halved", "#b91c1c", "Temel Hukuk ve Anayasa"),
+            "güncel" or "kültür" => ("fa-palette", "#6d28d9", "Genel Kültür ve Güncel"),
+            "matematik" or "mat" => ("fa-calculator", "#0284c7", "Sayılar ve Analitik Akıl"),
+            "türkçe" or "turkce" => ("fa-pen-nib", "#db2777", "Dil Bilgisi ve Anlam Bilgisi"),
+            
+            _ => ("fa-brain", "#3b82f6", "Karma Genel Tekrar")
+        };
+    }
+}
+

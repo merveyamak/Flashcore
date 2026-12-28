@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Flashcore.Core/Flashcore.Core.csproj" />
+  <Project Path="Flashcore.Data/Flashcore.Data.csproj" />
+  <Project Path="Flashcore/Flashcore.csproj" />
+</Solution>

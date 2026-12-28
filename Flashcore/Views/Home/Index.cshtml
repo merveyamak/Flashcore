@@ -1,0 +1,29 @@
+﻿@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<div id="landingSection" class="d-none">
+    <partial name="Partials/_LandingPage" />
+</div>
+
+<div id="dashboardSection" class="d-none">
+    <partial name="Partials/_Dashboard" />
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Tarayıcının hafızasındaki token'ı kontrol ediyoruz
+        const token = localStorage.getItem('flashcore_token');
+
+        const landingSection = document.getElementById('landingSection');
+        const dashboardSection = document.getElementById('dashboardSection');
+
+        if (token) {
+            // Eğer token varsa: Giriş yapmıştır, Dashboard'u göster
+            dashboardSection.classList.remove('d-none');
+        } else {
+            // Eğer token yoksa: Ziyaretçidir, Tanıtım sayfasını göster
+            landingSection.classList.remove('d-none');
+        }
+    });
+</script>

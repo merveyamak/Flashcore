@@ -1,0 +1,223 @@
+﻿@model IEnumerable<Flashcore.Core.Dtos.CardStudyDto>
+
+@{
+    ViewData["Title"] = "Çalışma Seansı";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <span id="progress-text" class="fw-bold text-muted">Kart: 0 / 0</span>
+                <div class="progress flex-grow-1 mx-3" style="height: 10px;">
+                    <div id="progress-bar" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="card-arena" class="card shadow-lg study-card mb-4" onclick="flipCard()">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center p-5 position-relative">
+
+                    <div id="card-front" class="card-content w-100">
+                        <h5 class="text-secondary mb-3"><i class="bi bi-eye"></i> SORU / BİLGİ</h5>
+                        <div id="front-payload" class="ql-editor fs-4"></div>
+                    </div>
+
+                    <div id="card-back" class="card-content w-100 d-none">
+                        <hr class="my-4">
+                        <h5 class="text-success mb-3"><i class="bi bi-check-circle"></i> CEVAP / DETAY</h5>
+                        <div id="back-payload" class="ql-editor fs-5"></div>
+                    </div>
+
+                    <small id="flip-hint" class="text-muted position-absolute bottom-0 mb-2">Çevirmek için karta tıkla</small>
+                </div>
+            </div>
+
+            <div id="action-zone" class="d-grid gap-2 d-md-block">
+                <button id="btn-show-answer" class="btn btn-primary btn-lg px-5" onclick="flipCard()">Cevabı Göster</button>
+
+                <div id="sm2-buttons" class="d-none">
+                    <button class="btn btn-danger btn-lg px-4 me-md-2" onclick="handleAnswer(false)">
+                        <i class="bi bi-x-circle"></i> Bilmiyorum
+                    </button>
+                    <button class="btn btn-success btn-lg px-4" onclick="handleAnswer(true)">
+                        <i class="bi bi-check-circle"></i> Biliyorum
+                    </button>
+                </div>
+            </div>
+
+            <div id="finished-arena" class="card shadow p-5 d-none">
+                <h2 class="text-success mb-3">Tebrikler! 🎉</h2>
+                <p class="lead">Bu seanstaki tüm kartları başarıyla tamamladın.</p>
+                <a href="/FlashCard/Study" class="btn btn-outline-primary mt-3">Yeni Çalışmaya Başla</a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
+
+<style>
+    .study-card {
+        min-height: 350px;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        border-radius: 15px;
+        border: 2px solid #eef2f3;
+        background-color: #ffffff;
+    }
+
+        .study-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 1rem 3rem rgba(0,0,0,.125) !important;
+        }
+    /* Quill'in default padding ve borderlarını temizleyip kart içine uyduruyoruz */
+    .ql-editor {
+        padding: 0;
+        overflow-y: visible;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        // 1. Razor modelindeki kart verilerini güvenli bir şekilde JS dizisine aktarıyoruz
+        const cards = @Html.Raw(Json.Serialize(Model.Select(c => new
+            {
+                id = c.Id,
+                frontContent = c.FrontContent,
+                backContent = c.BackContent,
+                type = c.CardType
+        })));
+
+        let currentIndex = 0;
+        let startTime = null;
+        let isFlipped = false;
+
+        document.addEventListener("DOMContentLoaded", function () {
+            // 2. Hibrit Mimari Güvenlik Kontrolü
+            const token = localStorage.getItem("flashcore_token");
+            if (!token) {
+                window.location.href = "/Account/Login";
+                return;
+            }
+
+            // Kart var mı kontrolü
+            if (cards.length === 0) {
+                document.getElementById("card-arena").classList.add("d-none");
+                document.getElementById("action-zone").classList.add("d-none");
+                document.getElementById("finished-arena").classList.remove("d-none");
+                document.getElementById("finished-arena").innerHTML = "<h3>Bugün çalışılacak kart bulunmuyor.</h3><a href='/FlashCard/Study' class='btn btn-primary mt-3'>Başka konu seç</a>";
+                return;
+            }
+
+            renderCard();
+        });
+
+        // 3. Aktif Kartı Ekrana Basma Fonksiyonu
+        function renderCard() {
+            if (currentIndex >= cards.length) {
+                showFinishedScreen();
+                return;
+            }
+
+            isFlipped = false;
+            const currentCard = cards[currentIndex];
+
+            // Arayüz sıfırlama (Ön yüz açık, arka yüz gizli)
+            document.getElementById("card-front").classList.remove("d-none");
+            document.getElementById("card-back").classList.add("d-none");
+            document.getElementById("btn-show-answer").classList.remove("d-none");
+            document.getElementById("sm2-buttons").classList.add("d-none");
+            document.getElementById("flip-hint").innerText = "Çevirmek için karta tıkla";
+
+            // İçerikleri basma (Quill HTML formatında olduğu için innerHTML kullanıyoruz)
+            document.getElementById("front-payload").innerHTML = currentCard.frontContent;
+            document.getElementById("back-payload").innerHTML = currentCard.backContent || "<span class='text-muted'>Bu kart için bir detay girilmemiş.</span>";
+
+            // İlerleme durumunu güncelleme
+            document.getElementById("progress-text").innerText = `Kart: ${currentIndex + 1} / ${cards.length}`;
+            const progressPercent = ((currentIndex) / cards.length) * 100;
+            document.getElementById("progress-bar").style.width = `${progressPercent}%`;
+
+            // ⏱️ Kronometreyi Başlat (Göründüğü an)
+            startTime = Date.now();
+        }
+
+        // 4. Kartı Çevirme Fonksiyonu
+        function flipCard() {
+            if (isFlipped) return; // Zaten çevrilmişse tekrar tetikleme
+
+            isFlipped = true;
+            document.getElementById("card-back").classList.remove("d-none");
+            document.getElementById("btn-show-answer").classList.add("d-none");
+            document.getElementById("sm2-buttons").classList.remove("d-none");
+            document.getElementById("flip-hint").innerText = "Şimdi durumunu seç";
+        }
+
+        // 5. Cevap Kontrolü ve Süre Yakalama
+        function handleAnswer(isKnown) {
+            // ⏱️ Kronometreyi Durdur ve Saniyeye Çevir
+            const endTime = Date.now();
+            const timeSpent = (endTime - startTime) / 1000;
+
+            const currentCard = cards[currentIndex];
+            const token = localStorage.getItem("flashcore_token");
+
+            const payload = {
+                cardId: currentCard.id,
+                isKnown: isKnown,
+                timeSpent: timeSpent
+            };
+
+            // Butonları kilitle (Çift tıklamayı engellemek için)
+            toggleButtons(false);
+
+            // 🚀 Web API Kapısına Güvenli Fetch İsteği
+            fetch('/api/FlashCardApi/update-status', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(response => {
+                if (response.status === 401) {
+                    alert("Oturum süreniz doldu. Lütfen tekrar giriş yapın.");
+                    localStorage.removeItem("flashcore_token");
+                    window.location.href = "/Account/Login";
+                    throw new Error("Unauthorized");
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // Sonraki karta geç
+                    currentIndex++;
+                    renderCard();
+                }
+            })
+            .catch(error => {
+                console.error("SM-2 güncellenirken hata oluştu:", error);
+            })
+            .finally(() => {
+                toggleButtons(true);
+            });
+        }
+
+        function toggleButtons(enable) {
+            const buttons = document.querySelectorAll("#action-zone button");
+            buttons.forEach(btn => btn.disabled = !enable);
+        }
+
+        // 6. Bitiş Ekranı
+        function showFinishedScreen() {
+            document.getElementById("card-arena").classList.add("d-none");
+            document.getElementById("action-zone").classList.add("d-none");
+            document.getElementById("progress-bar").style.width = "100%";
+            document.getElementById("progress-text").innerText = `Kart: ${cards.length} / ${cards.length}`;
+            document.getElementById("finished-arena").classList.remove("d-none");
+        }
+    </script>
+}

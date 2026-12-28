@@ -235,6 +235,15 @@ ClientBin/
 *~
 *.dbmdl
 *.dbproj.schemaview
+
+# Local configuration and user-uploaded content
+.env
+.env.*
+!.env.example
+**/appsettings.*.local.json
+Flashcore/wwwroot/uploads/
+*.sqlite
+*.sqlite3
 *.jfm
 *.pfx
 *.publishsettings
