@@ -43,6 +43,4 @@ GitHub Actions runs restore and build on pushes and pull requests.
 - `Flashcore.Core`: domain entities, DTOs, repository contracts, and study/token services.
 - `Flashcore.Data`: EF Core context, repository implementation, and database migrations.
 
-## Before publishing
 
-A JWT key was previously present in tracked configuration. It has been removed from the current source, but removing it from a file does not erase it from Git history. Rotate that key before publishing or deploying; if the old key was pushed to a public remote, treat it as compromised. Review the repository history and coordinate any history rewrite rather than force-pushing without agreement.
