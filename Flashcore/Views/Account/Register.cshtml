@@ -37,17 +37,28 @@
 </div>
 
 <script>
-    document.getElementById('registerForm').addEventListener('submit', async function(e) {
-        e.preventDefault(); // Sayfanın kendi kendine yenilenmesini engelle
+    const registerForm = document.querySelector('#registerForm');
+    registerForm?.addEventListener('submit', async function(e) {
+        e.preventDefault();
 
-        const alertBox = document.getElementById('alertBox');
+        const alertBox = document.querySelector('#alertBox');
+        const firstNameInput = document.querySelector('#firstName');
+        const lastNameInput = document.querySelector('#lastName');
+        const emailInput = document.querySelector('#email');
+        const passwordInput = document.querySelector('#password');
+        if (!(alertBox instanceof HTMLElement) ||
+            !(firstNameInput instanceof HTMLInputElement) ||
+            !(lastNameInput instanceof HTMLInputElement) ||
+            !(emailInput instanceof HTMLInputElement) ||
+            !(passwordInput instanceof HTMLInputElement)) {
+            return;
+        }
 
-        // Formdaki verileri topla
         const payload = {
-            firstName: document.getElementById('firstName').value,
-            lastName: document.getElementById('lastName').value,
-            email: document.getElementById('email').value,
-            password: document.getElementById('password').value
+            firstName: firstNameInput.value,
+            lastName: lastNameInput.value,
+            email: emailInput.value,
+            password: passwordInput.value
         };
 
         try {
@@ -68,8 +79,11 @@
             } else {
                 const errorData = await response.json();
                 alertBox.className = "alert alert-danger";
-                // Eğer API'den dizi halinde hata geldiyse birleştir, düz metinse direkt yaz
-                alertBox.innerText = Array.isArray(errorData) ? errorData.join('\n') : errorData;
+                if (errorData.errors && Array.isArray(errorData.errors)) {
+                    alertBox.innerText = errorData.errors.join('\n');
+                } else {
+                    alertBox.innerText = errorData.message || "Kayıt işlemi başarısız.";
+                }
                 alertBox.classList.remove('d-none');
             }
         } catch (error) {

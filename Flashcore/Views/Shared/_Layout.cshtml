@@ -64,7 +64,7 @@
                                 <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.8rem;">
                                     <i class="fa-solid fa-user"></i>
                                 </div>
-                                <span>Öğrenci</span>
+                                <span id="profileName">Öğrenci</span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm rounded-3 mt-2" aria-labelledby="profileDropdown">
                                 <li><a class="dropdown-menu-item dropdown-item py-2 small" asp-controller="Profile" asp-action="Index"><i class="fa-solid fa-gear me-2 text-muted"></i>Hesap Ayarları</a></li>
@@ -78,6 +78,10 @@
                             </ul>
                         </div>
                     </div>
+
+                    <a asp-controller="Admin" asp-action="Index" class="btn btn-dark rounded-pill px-3 d-none" id="adminPanelButton">
+                        <i class="fa-solid fa-gauge-high me-1"></i> Admin Paneli
+                    </a>
 
                     <!-- Ziyaretçi Giriş/Kayıt Butonları -->
                     <div class="d-flex align-items-center gap-2 d-none" id="guestActions">
@@ -120,43 +124,69 @@
 
     <!-- TOPBAR & AUTH STATE SCRIPT -->
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
-        const token = localStorage.getItem('flashcore_token');
+        document.addEventListener("DOMContentLoaded", async function () {
+            const authLinks = document.getElementById('authLinks');
+            const guestLinks = document.getElementById('guestLinks');
+            const authActions = document.getElementById('authActions');
+            const guestActions = document.getElementById('guestActions');
 
-        const authLinks = document.getElementById('authLinks');
-        const guestLinks = document.getElementById('guestLinks');
-        const authActions = document.getElementById('authActions');
-        const guestActions = document.getElementById('guestActions');
+            let isAuthenticated = false;
+            let currentUser = null;
+            try {
+                const response = await fetch('/api/auth/me', { credentials: 'same-origin' });
+                isAuthenticated = response.ok;
+                if (isAuthenticated) {
+                    currentUser = await response.json();
+                }
+            } catch { }
 
-        if (token) {
-        // Giriş yapılmışsa
-        if(authLinks) authLinks.classList.remove('d-none');
-        if(authActions) authActions.classList.remove('d-none');
-        } else {
-        // Giriş yapılmamışsa
-        if(guestLinks) guestLinks.classList.remove('d-none');
-        if(guestActions) guestActions.classList.remove('d-none');
-        }
-
-        const logoutBtn = document.getElementById('logoutBtn');
-        if (logoutBtn) {
-        logoutBtn.addEventListener('click', async function (e) {
-        e.preventDefault();
-
-        try {
-            const response = await fetch('/api/auth/logout', { method: 'POST' });
-            if (!response.ok) {
-                throw new Error('Oturum kapatılamadı.');
+            if (!isAuthenticated) {
+                localStorage.removeItem('flashcore_token');
+                localStorage.removeItem('flashcore_user');
             }
-        } catch (error) {
-            console.error('Oturum kapatılırken hata oluştu:', error);
-        } finally {
-            localStorage.removeItem('flashcore_token');
-            localStorage.removeItem('flashcore_user');
-            window.location.href = '/';
-        }
-        });
-        }
+
+            if (isAuthenticated) {
+                if (authLinks) authLinks.classList.remove('d-none');
+                if (authActions) authActions.classList.remove('d-none');
+
+                const roles = currentUser?.roles ?? [];
+                const isAdmin = roles.includes('Admin');
+                const profileName = document.getElementById('profileName');
+                const adminPanelButton = document.getElementById('adminPanelButton');
+
+                if (profileName) {
+                    profileName.textContent = isAdmin ? 'Admin' : 'Öğrenci';
+                }
+                if (isAdmin && adminPanelButton) {
+                    adminPanelButton.classList.remove('d-none');
+                }
+            } else {
+                if (guestLinks) guestLinks.classList.remove('d-none');
+                if (guestActions) guestActions.classList.remove('d-none');
+            }
+
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', async function (e) {
+                    e.preventDefault();
+
+                    try {
+                        const response = await fetch('/api/auth/logout', {
+                            method: 'POST',
+                            credentials: 'same-origin'
+                        });
+                        if (!response.ok) {
+                            throw new Error('Oturum kapatılamadı.');
+                        }
+                    } catch (error) {
+                        console.error('Oturum kapatılırken hata oluştu:', error);
+                    } finally {
+                        localStorage.removeItem('flashcore_token');
+                        localStorage.removeItem('flashcore_user');
+                        window.location.href = '/';
+                    }
+                });
+            }
         });
     </script>
 

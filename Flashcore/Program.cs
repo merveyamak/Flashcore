@@ -87,6 +87,66 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await dbContext.Database.MigrateAsync();
+
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<AppRole>>();
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+
+    foreach (var roleName in new[] { "Admin", "User" })
+    {
+        if (!await roleManager.RoleExistsAsync(roleName))
+        {
+            var roleResult = await roleManager.CreateAsync(new AppRole { Name = roleName });
+            if (!roleResult.Succeeded)
+            {
+                throw new InvalidOperationException("Rol oluşturulamadı: " + string.Join("; ", roleResult.Errors.Select(error => error.Description)));
+            }
+        }
+    }
+
+    var adminEmail = builder.Configuration["AdminSeed:Email"]?.Trim();
+    var adminPassword = builder.Configuration["AdminSeed:Password"];
+
+    if (!string.IsNullOrWhiteSpace(adminEmail) && !string.IsNullOrWhiteSpace(adminPassword))
+    {
+        var admin = await userManager.FindByEmailAsync(adminEmail);
+        if (admin == null)
+        {
+            admin = new AppUser
+            {
+                UserName = adminEmail,
+                Email = adminEmail,
+                FirstName = "Admin",
+                LastName = "User",
+                IsActive = true
+            };
+
+            var createResult = await userManager.CreateAsync(admin, adminPassword);
+            if (!createResult.Succeeded)
+            {
+                throw new InvalidOperationException("Admin kullanıcı oluşturulamadı: " + string.Join("; ", createResult.Errors.Select(error => error.Description)));
+            }
+        }
+        else
+        {
+            admin.IsActive = true;
+            await userManager.UpdateAsync(admin);
+        }
+
+        if (!await userManager.IsInRoleAsync(admin, "Admin"))
+        {
+            var roleResult = await userManager.AddToRoleAsync(admin, "Admin");
+            if (!roleResult.Succeeded)
+            {
+                throw new InvalidOperationException("Admin rolü atanamadı: " + string.Join("; ", roleResult.Errors.Select(error => error.Description)));
+            }
+        }
+    }
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

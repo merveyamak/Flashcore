@@ -41,6 +41,7 @@ public class FlashCardApiController : ControllerBase
 
     // 2. QUILL RESİM YÜKLEME UCU
     [HttpPost("upload-image")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> UploadImage(IFormFile image)
     {
         if (image == null || image.Length == 0) return BadRequest("Geçersiz dosya.");

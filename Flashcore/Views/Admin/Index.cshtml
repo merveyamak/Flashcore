@@ -1,0 +1,31 @@
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+}
+
+<div class="row g-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card h-100"><div class="card-body p-4"><div class="text-primary fs-3 mb-2"><i class="fa-solid fa-list-check"></i></div><h2 class="fw-bold">@ViewBag.ExamCount</h2><div class="text-muted">Sınav</div></div></div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <a asp-controller="Lesson" asp-action="Index" class="text-decoration-none"><div class="card stat-card h-100"><div class="card-body p-4"><div class="text-success fs-3 mb-2"><i class="fa-solid fa-book"></i></div><h2 class="fw-bold text-dark">@ViewBag.LessonCount</h2><div class="text-muted">Ders</div></div></div></a>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <a asp-controller="Topic" asp-action="Index" class="text-decoration-none"><div class="card stat-card h-100"><div class="card-body p-4"><div class="text-warning fs-3 mb-2"><i class="fa-solid fa-tags"></i></div><h2 class="fw-bold text-dark">@ViewBag.TopicCount</h2><div class="text-muted">Konu</div></div></div></a>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <a asp-controller="FlashCard" asp-action="Index" class="text-decoration-none"><div class="card stat-card h-100"><div class="card-body p-4"><div class="text-danger fs-3 mb-2"><i class="fa-solid fa-clone"></i></div><h2 class="fw-bold text-dark">@ViewBag.FlashCardCount</h2><div class="text-muted">Flashcard</div></div></div></a>
+    </div>
+</div>
+
+<div class="card stat-card mt-4">
+    <div class="card-body p-4">
+        <h2 class="h5 fw-bold mb-3">İçerik Yönetimi</h2>
+        <p class="text-muted">Sınav, ders, konu ve flashcard içeriklerini bu panelden yönetebilirsiniz.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Exam" asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus me-1"></i> Sınav</a>
+            <a asp-controller="Lesson" asp-action="Create" class="btn btn-success"><i class="fa-solid fa-plus me-1"></i> Ders</a>
+            <a asp-controller="Topic" asp-action="Create" class="btn btn-warning"><i class="fa-solid fa-plus me-1"></i> Konu</a>
+            <a asp-controller="FlashCard" asp-action="Create" class="btn btn-danger"><i class="fa-solid fa-plus me-1"></i> Flashcard</a>
+        </div>
+    </div>
+</div>

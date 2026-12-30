@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Flashcore Yönetim</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+    <style>
+        body { background: #f3f5f9; }
+        .admin-sidebar { width: 260px; min-height: 100vh; position: fixed; left: 0; top: 0; background: #171b26; }
+        .admin-sidebar .brand { height: 72px; color: #fff; border-bottom: 1px solid rgba(255,255,255,.08); }
+        .admin-sidebar .nav-link { color: #b9c0d0; border-radius: 8px; margin: 4px 12px; padding: 11px 14px; }
+        .admin-sidebar .nav-link:hover, .admin-sidebar .nav-link.active { color: #fff; background: #2a3041; }
+        .admin-main { margin-left: 260px; min-height: 100vh; }
+        .admin-topbar { height: 72px; background: #fff; border-bottom: 1px solid #e7e9ef; }
+        .admin-content { padding: 28px; }
+        .stat-card { border: 0; border-radius: 14px; box-shadow: 0 8px 24px rgba(23,27,38,.07); }
+        @@media (max-width: 991.98px) { .admin-sidebar { width: 100%; min-height: auto; position: relative; } .admin-main { margin-left: 0; } }
+    </style>
+</head>
+<body>
+    <aside class="admin-sidebar">
+        <div class="brand d-flex align-items-center px-4 fw-bold fs-4">
+            <i class="fa-solid fa-bolt text-warning me-2"></i>flashcore <span class="ms-2 fs-6 fw-normal text-secondary">Admin</span>
+        </div>
+        <nav class="nav flex-column py-3">
+            <a class="nav-link" asp-controller="Admin" asp-action="Index"><i class="fa-solid fa-chart-line me-2"></i> Genel Bakış</a>
+            <a class="nav-link" asp-controller="Exam" asp-action="Index"><i class="fa-solid fa-list-check me-2"></i> Sınavlar</a>
+            <a class="nav-link" asp-controller="Lesson" asp-action="Index"><i class="fa-solid fa-book me-2"></i> Dersler</a>
+            <a class="nav-link" asp-controller="Topic" asp-action="Index"><i class="fa-solid fa-tags me-2"></i> Konular</a>
+            <a class="nav-link" asp-controller="FlashCard" asp-action="Index"><i class="fa-solid fa-clone me-2"></i> Flashcard</a>
+        </nav>
+    </aside>
+
+    <main class="admin-main">
+        <header class="admin-topbar d-flex align-items-center justify-content-between px-4">
+            <h1 class="h5 mb-0 fw-bold">@ViewData["Title"]</h1>
+            <div class="d-flex align-items-center gap-3">
+                <a href="/" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-house me-1"></i> Siteyi Gör</a>
+                <button id="adminLogout" type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-right-from-bracket me-1"></i> Çıkış</button>
+            </div>
+        </header>
+        <div class="admin-content">
+            @RenderBody()
+        </div>
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('adminLogout')?.addEventListener('click', async function () {
+            await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+            localStorage.removeItem('flashcore_token');
+            localStorage.removeItem('flashcore_user');
+            window.location.href = '/Account/Login';
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

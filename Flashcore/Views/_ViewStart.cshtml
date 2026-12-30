@@ -1,3 +1,15 @@
 ﻿@{
-    Layout = "_Layout";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+
+    var isAdminArea = controller == "Admin"
+        || (controller is "Exam" or "Lesson" or "Topic"
+            && action is not null);
+
+    if (controller == "FlashCard" && action is "Index" or "Create" or "Edit")
+    {
+        isAdminArea = true;
+    }
+
+    Layout = isAdminArea ? "_AdminLayout" : "_Layout";
 }

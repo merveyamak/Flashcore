@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Flashcore.Controllers;
 
-[Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
+[Authorize(Roles = "Admin", AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
 [AutoValidateAntiforgeryToken]
 public class ExamController : Controller
 {

@@ -29,13 +29,20 @@
 </div>
 
 <script>
-    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    const loginForm = document.querySelector('#loginForm');
+    loginForm?.addEventListener('submit', async function(e) {
         e.preventDefault();
 
-        const alertBox = document.getElementById('alertBox');
+        const alertBox = document.querySelector('#alertBox');
+        const emailInput = document.querySelector('#email');
+        const passwordInput = document.querySelector('#password');
+        if (!(alertBox instanceof HTMLElement) || !(emailInput instanceof HTMLInputElement) || !(passwordInput instanceof HTMLInputElement)) {
+            return;
+        }
+
         const payload = {
-            email: document.getElementById('email').value,
-            password: document.getElementById('password').value
+            email: emailInput.value,
+            password: passwordInput.value
         };
 
         try {
@@ -57,11 +64,25 @@
                 alertBox.classList.remove('d-none');
 
                 // Başarılıysa ana sayfaya (Home/Index) yönlendir
+                try {
+                    const meResponse = await fetch('/api/auth/me', { credentials: 'same-origin' });
+                    if (meResponse.ok) {
+                        const me = await meResponse.json();
+                        const isAdmin = me.roles && me.roles.includes('Admin');
+                        setTimeout(() => window.location.href = isAdmin ? '/Admin/Index' : '/', 1500);
+                        return;
+                    }
+                } catch { }
                 setTimeout(() => window.location.href = '/', 1500);
             } else {
                 const errorText = await response.text();
+                let message = errorText || "E-posta veya şifre hatalı.";
+                try {
+                    const errorData = JSON.parse(errorText);
+                    message = errorData.message || message;
+                } catch { }
                 alertBox.className = "alert alert-danger";
-                alertBox.innerText = errorText || "E-posta veya şifre hatalı.";
+                alertBox.innerText = message;
                 alertBox.classList.remove('d-none');
             }
         } catch (error) {

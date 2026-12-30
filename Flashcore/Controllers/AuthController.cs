@@ -52,11 +52,17 @@ public class AuthController : ControllerBase
 
         if (!result.Succeeded)
         {
-            // Eğer şifre kurallarına uyulmadıysa (örn: kısa şifre), hataları dönüyoruz
-            return BadRequest(result.Errors.Select(e => e.Description));
+            return BadRequest(new { errors = result.Errors.Select(error => error.Description) });
         }
 
-        return Ok("Kullanıcı kaydı başarıyla tamamlandı.");
+        var roleResult = await _userManager.AddToRoleAsync(user, "User");
+        if (!roleResult.Succeeded)
+        {
+            await _userManager.DeleteAsync(user);
+            return StatusCode(500, new { errors = roleResult.Errors.Select(error => error.Description) });
+        }
+
+        return Ok(new { message = "Kullanıcı kaydı başarıyla tamamlandı." });
     }
 
     // 2. GİRİŞ YAPMA ENDPOINT'İ (api/auth/login)
@@ -72,7 +78,7 @@ public class AuthController : ControllerBase
 
         // Kullanıcı pasif durumdaysa girişe izin verme
         if (!user.IsActive)
-            return Forbid("Kullanıcı hesabı pasif durumdadır.");
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Kullanıcı hesabı pasif durumdadır." });
 
         // Kullanıcının rollerini getir (Şimdilik rol eklemedik ama altyapı için hazır dursun)
         var roles = await _userManager.GetRolesAsync(user);
@@ -107,6 +113,27 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        Response.Cookies.Delete("Flashcore.Session");
         return NoContent();
+    }
+
+    [HttpGet("me")]
+    [Microsoft.AspNetCore.Authorization.Authorize(AuthenticationSchemes =
+        Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme + "," +
+        Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme)]
+    public IActionResult Me()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var email = User.FindFirstValue(ClaimTypes.Email);
+        var name = User.FindFirstValue(ClaimTypes.Name)
+            ?? User.FindFirstValue(ClaimTypes.GivenName);
+
+        return Ok(new
+        {
+            id = userId,
+            email,
+            name,
+            roles = User.FindAll(ClaimTypes.Role).Select(claim => claim.Value).ToArray()
+        });
     }
 }

@@ -9,7 +9,7 @@ using Flashcore.Core.Dtos; // Veya Web projenizdeki Dtos namespace'i hangisiyse
 
 namespace Flashcore.Web.Controllers;
 
-[Authorize] // Sadece giriş yapmış (Token'ı olan) kullanıcılar erişebilir
+[Authorize(AuthenticationSchemes = Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme)]
 [ApiController]
 [Route("api/[controller]")]
 public class StudyController : ControllerBase

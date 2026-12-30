@@ -40,6 +40,7 @@ public class FlashCardController : Controller
 
     // 1. KART LİSTELEME (INDEX) - [PERFORMANS OPTİMİZASYONU YAPILDI]
     // 1. KART LİSTELEME (INDEX) - [DÜZELTİLMİŞ VE GÜVENLİ VERSİYON]
+    [Authorize(Roles = "Admin", AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
     public async Task<IActionResult> Index()
     {
         // Hata veren .Select ifadesini kaldırdık. 
@@ -70,6 +71,7 @@ public class FlashCardController : Controller
     }
     // 2. KART EKLEME (GET)
     [HttpGet]
+    [Authorize(Roles = "Admin", AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
     public async Task<IActionResult> Create()
     {
         var model = new FlashCardCreateModel
@@ -94,6 +96,7 @@ public class FlashCardController : Controller
 
     // 3. KART EKLEME (POST)
     [HttpPost]
+    [Authorize(Roles = "Admin", AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
     public async Task<IActionResult> Create(FlashCardCreateModel model)
     {
         if (ModelState.IsValid)
@@ -138,6 +141,7 @@ public class FlashCardController : Controller
 
     // 5. KART DÜZENLEME (GET)
     [HttpGet]
+    [Authorize(Roles = "Admin", AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
     public async Task<IActionResult> Edit(int id)
     {
         var cards = await _flashCardRepository.GetAllWithIncludesAsync(c => c.Topic, c => c.FlashCardExams);
@@ -173,6 +177,7 @@ public class FlashCardController : Controller
 
     // 6. KART DÜZENLEME (POST) 
     [HttpPost]
+    [Authorize(Roles = "Admin", AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
     public async Task<IActionResult> Edit(int id, FlashCardEditModel model)
     {
         if (id != model.Id) return BadRequest();
@@ -230,6 +235,22 @@ public class FlashCardController : Controller
             : new List<SelectListItem>();
 
         return View(model);
+    }
+
+    [HttpPost]
+    [Authorize(Roles = "Admin", AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var cards = await _flashCardRepository.GetAllWithIncludesAsync(c => c.FlashCardExams);
+        var flashCard = cards.FirstOrDefault(c => c.Id == id);
+        if (flashCard == null) return NotFound();
+
+        flashCard.FlashCardExams.Clear();
+        _flashCardRepository.Delete(flashCard);
+        await _flashCardRepository.SaveAsync();
+
+        TempData["SuccessMessage"] = "Flashcard başarıyla silindi.";
+        return RedirectToAction(nameof(Index));
     }
 
     // 7. QUILL RESİM YÜKLEME (POST) - [GÜVENLİ HALE GETİRİLDİ]

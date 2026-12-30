@@ -1,0 +1,28 @@
+@model Flashcore.Core.Entities.AppUser
+
+@{
+    ViewData["Title"] = "Hesap Ayarlar1";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="mb-4">Hesap Ayarlar1</h3>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Ad Soyad</dt>
+                    <dd class="col-sm-8">@Model.FirstName @Model.LastName</dd>
+
+                    <dt class="col-sm-4">E-posta</dt>
+                    <dd class="col-sm-8">@Model.Email</dd>
+
+                    <dt class="col-sm-4">Roller</dt>
+                    <dd class="col-sm-8">@string.Join(", ", (IList<string>)ViewBag.Roles)</dd>
+
+                    <dt class="col-sm-4">Hesap Durumu</dt>
+                    <dd class="col-sm-8">@(Model.IsActive ? "Aktif" : "Pasif")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
